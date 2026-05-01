@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Sense Lab | FPS Performance Training</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #111827;
+      --panel-soft: rgba(255, 255, 255, 0.055);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.64);
+      --faint: rgba(255, 255, 255, 0.42);
+      --blue: #8fb3ff;
+      --blue-bright: #a9c6ff;
+      --orange: #ff6c37;
+      --orange-soft: #ffb49a;
+      --ink: #061024;
+      --radius-xl: 36px;
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 25% 10%, rgba(72, 124, 255, 0.30), transparent 28%),
+        radial-gradient(circle at 82% 14%, rgba(255, 108, 55, 0.18), transparent 26%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 42%),
+        var(--bg);
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .eyebrow {
+      color: var(--faint);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      margin-top: 1px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 15px;
+      transition: transform 0.2s ease, background 0.2s ease, border 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-primary {
+      background: var(--blue);
+      color: var(--ink);
+    }
+
+    .button-primary:hover {
+      background: var(--blue-bright);
+    }
+
+    .button-light {
+      background: #ffffff;
+      color: var(--bg);
+    }
+
+    .button-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 70px;
+      align-items: center;
+      padding: 72px 0 96px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pill svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin-top: 28px;
+      max-width: 760px;
+      font-size: clamp(48px, 7vw, 86px);
+      line-height: 0.95;
+      letter-spacing: -0.065em;
+      font-weight: 850;
+    }
+
+    .hero-copy {
+      margin-top: 26px;
+      max-width: 610px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.72;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 34px;
+    }
+
+    .microcopy {
+      margin-top: 16px;
+      color: rgba(255, 255, 255, 0.43);
+      font-size: 14px;
+    }
+
+    .course-card-wrap {
+      position: relative;
+    }
+
+    .course-card-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -30px;
+      border-radius: 48px;
+      background: rgba(143, 179, 255, 0.12);
+      filter: blur(46px);
+    }
+
+    .course-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 42px;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .lesson-panel {
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      background: #0d1322;
+      padding: 24px;
+    }
+
+    .lesson-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .lesson-label {
+      color: var(--faint);
+      font-size: 14px;
+    }
+
+    .lesson-title {
+      margin-top: 4px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .tag {
+      white-space: nowrap;
+      border-radius: 999px;
+      background: rgba(255, 108, 55, 0.15);
+      color: var(--orange-soft);
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.045);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 15px;
+    }
+
+    .check-dot {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      position: relative;
+    }
+
+    .check-dot::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border-right: 2px solid var(--blue);
+      border-bottom: 2px solid var(--blue);
+      transform: rotate(40deg);
+    }
+
+    .games-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 22px 0;
+    }
+
+    .games {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 14px;
+    }
+
+    .game-chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 9px 15px;
+    }
+
+    .section {
+      padding: 92px 0;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .section-kicker {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-top: 18px;
+      font-size: clamp(36px, 4.5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+      font-weight: 850;
+    }
+
+    .section-copy {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .module-card,
+    .newsletter-card,
+    .warning-card,
+    .path-card {
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: var(--panel-soft);
+    }
+
+    .module-card {
+      padding: 26px;
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: rgba(143, 179, 255, 0.15);
+      color: var(--blue-bright);
+      margin-bottom: 22px;
+    }
+
+    .icon-box svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .module-card h3 {
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .module-card p {
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .signup-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      padding-bottom: 92px;
+    }
+
+    .newsletter-card {
+      background: #111827;
+      padding: 42px;
+    }
+
+    .orange-kicker {
+      color: var(--orange-soft);
+    }
+
+    .newsletter-card h2,
+    .final-card h2 {
+      font-size: clamp(32px, 4vw, 48px);
+    }
+
+    .form {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      color: white;
+      padding: 0 20px;
+      outline: none;
+      font: inherit;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    .warning-card {
+      background: rgba(255, 108, 55, 0.10);
+      border-color: rgba(255, 108, 55, 0.20);
+      padding: 32px;
+    }
+
+    .warning-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      color: var(--orange-soft);
+      background: rgba(255, 108, 55, 0.18);
+      margin-bottom: 22px;
+    }
+
+    .warning-icon svg {
+      width: 27px;
+      height: 27px;
+    }
+
+    .warning-card h3 {
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .warning-card p {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .final-card {
+      margin-bottom: 92px;
+      border: 1px solid var(--border);
+      border-radius: 42px;
+      background: rgba(255, 255, 255, 0.045);
+      padding: 46px;
+    }
+
+    .final-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 34px;
+    }
+
+    .path-card {
+      background: rgba(8, 11, 18, 0.60);
+      padding: 26px;
+    }
+
+    .path-num {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .path-card h3 {
+      margin-top: 12px;
+      font-size: 21px;
+    }
+
+    .path-card p {
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.56);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      color: rgba(255, 255, 255, 0.42);
+      text-align: center;
+      padding: 34px 0;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .method-grid,
+      .signup-grid,
+      .final-header {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 46px;
+      }
+
+      .course-card-wrap {
+        max-width: 650px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 28px, 1180px);
+      }
+
+      .nav {
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .nav .button {
+        display: none;
+      }
+
+      .pill {
+        align-items: flex-start;
+        border-radius: 22px;
+      }
+
+      h1 {
+        font-size: 50px;
+      }
+
+      .hero-copy,
+      .section-copy {
+        font-size: 16px;
+      }
+
+      .hero-actions,
+      .form {
+        flex-direction: column;
+      }
+
+      .button,
+      input {
+        width: 100%;
+      }
+
+      .module-grid,
+      .path-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section,
+      .signup-grid,
+      .final-card {
+        padding-top: 64px;
+        padding-bottom: 64px;
+      }
+
+      .newsletter-card,
+      .warning-card,
+      .final-card {
+        padding: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="container">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="#">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 7.5C5 5.57 6.57 4 8.5 4h7C17.43 4 19 5.57 19 7.5v5.2c0 4.3-2.8 6.7-7 8.3-4.2-1.6-7-4-7-8.3V7.5Z" stroke="#8FB3FF" stroke-width="1.8"/>
+              <path d="M9 12.2l2 2 4.2-4.4" stroke="#8FB3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="eyebrow">Game Sense Lab</div>
+            <div class="brand-title">FPS Performance Training</div>
+          </div>
+        </a>
+        <a class="button button-light" href="#newsletter">Join Free</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="container hero">
+        <div>
+          <div class="pill">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3l8 4v5c0 5-3.2 7.8-8 9-4.8-1.2-8-4-8-9V7l8-4Z" stroke="#8FB3FF" stroke-width="1.7"/>
+            </svg>
+            Video game performance only — no real-world firearms or tactical instruction
+          </div>
+          <h1>Win more fights before you pull the trigger.</h1>
+          <p class="hero-copy">
+            A structured online course and weekly newsletter helping FPS gamers improve game sense, positioning, squad communication, and decision-making across popular shooters.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#newsletter">Get the free checklist</a>
+            <a class="button button-outline" href="#course">Preview the course</a>
+          </div>
+          <p class="microcopy">Start with the free “FPS Death Review Checklist”.</p>
+        </div>
+
+        <div class="course-card-wrap">
+          <div class="course-card">
+            <div class="lesson-panel">
+              <div class="lesson-header">
+                <div>
+                  <p class="lesson-label">This week’s lesson</p>
+                  <h2 class="lesson-title">Stop Dying First</h2>
+                </div>
+                <span class="tag">7-day reset</span>
+              </div>
+              <div class="check-list">
+                <div class="check-item"><span class="check-dot"></span><span>Identify the decision before the death</span></div>
+                <div class="check-item"><span class="check-dot"></span><span>Reduce unnecessary exposure in-game</span></div>
+                <div class="check-item"><span class="check-dot"></span><span>Use cleaner squad callouts</span></div>
+                <div class="check-item"><span class="check-dot"></span><span>Review one clip without blaming teammates</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="games-strip" aria-label="Example games">
+        <div class="container games">
+          <span class="game-chip">Built for</span>
+          <span class="game-chip">Call of Duty</span>
+          <span class="game-chip">Battlefield</span>
+          <span class="game-chip">Fortnite</span>
+          <span class="game-chip">Apex Legends</span>
+          <span class="game-chip">Halo</span>
+          <span class="game-chip">Overwatch</span>
+          <span class="game-chip">Door Kickers</span>
+        </div>
+      </section>
+
+      <section class="container section">
+        <div class="method-grid">
+          <div>
+            <p class="section-kicker">The method</p>
+            <h2>Better decisions. Cleaner comms. Smarter plays.</h2>
+            <p class="section-copy">
+              Most players chase aim, settings, or loadouts. This program teaches the repeatable habits that sit underneath strong FPS performance: awareness, timing, communication, review, and composure.
+            </p>
+          </div>
+          <div class="module-grid">
+            <article class="module-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-4 10.47V17h8v-3.53A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 21h6M9 17h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Game Sense</h3>
+              <p>Read fights earlier, understand pressure, and make better in-game decisions before the chaos starts.</p>
+            </article>
+            <article class="module-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2V6Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <h3>Map Awareness</h3>
+              <p>Improve rotations, timing, positioning, objective pressure, and virtual map control across FPS titles.</p>
+            </article>
+            <article class="module-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 9a7 7 0 0 1 14 0M8 9a4 4 0 0 1 8 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 13v6M9 19h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Squad Comms</h3>
+              <p>Use clear, calm, concise callouts that help your team act faster without flooding comms.</p>
+            </article>
+            <article class="module-card">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <h3>Fight Review</h3>
+              <p>Learn how to review deaths, missed opportunities, and decision points without blaming lag or teammates.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="container signup-grid" id="newsletter">
+        <article class="newsletter-card">
+          <p class="section-kicker orange-kicker">Start here</p>
+          <h2>Join the weekly FPS improvement brief.</h2>
+          <p class="section-copy">
+            One useful lesson each week: a common in-game mistake, what is actually happening, the fix, and a short drill you can use in your next session.
+          </p>
+          <form class="form">
+            <input type="email" placeholder="Email address" aria-label="Email address" />
+            <button class="button button-light" type="submit">Subscribe free</button>
+          </form>
+        </article>
+
+        <aside class="warning-card">
+          <div class="warning-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3L12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v4M12 16.5v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Game-only boundary</h3>
+          <p>
+            This platform does not teach real-world firearms use, range practice, room clearing, policing methods, military techniques, or weapon handling. All examples are fictional, virtual, and for gameplay improvement only.
+          </p>
+        </aside>
+      </section>
+
+      <section class="container final-card" id="course">
+        <div class="final-header">
+          <div>
+            <p class="eyebrow">Flagship course</p>
+            <h2>Game Sense for FPS Players</h2>
+            <p class="section-copy">
+              A complete course covering map awareness, positioning, squad communication, pressure management, and VOD review — designed for gamers on console or PC.
+            </p>
+          </div>
+          <a class="button button-primary" href="#newsletter">Join waitlist</a>
+        </div>
+        <div class="path-grid">
+          <article class="path-card">
+            <p class="path-num">01</p>
+            <h3>Free checklist</h3>
+            <p>A simple death-review tool for your next session.</p>
+          </article>
+          <article class="path-card">
+            <p class="path-num">02</p>
+            <h3>7-day reset</h3>
+            <p>A mini-course to reduce repeat mistakes.</p>
+          </article>
+          <article class="path-card">
+            <p class="path-num">03</p>
+            <h3>Full system</h3>
+            <p>Structured lessons, drills, and game examples.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>Game Sense Lab is a video-game education concept only. It is not firearms, tactical, policing, military, or real-world weapons training.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
